@@ -1,0 +1,27 @@
+{
+  "finish": {
+    "subtitle": "subtitles.sekiromc.finish",
+    "sounds": ["sekiromc:finish"]
+  },
+  "block": {
+    "subtitle": "subtitles.sekiromc.block",
+    "sounds": [
+      "sekiromc:block1",
+      "sekiromc:block2"
+    ]
+  },
+  "deflect": {
+    "subtitle": "subtitles.sekiromc.deflect",
+    "sounds": [
+      "sekiromc:deflect1",
+      "sekiromc:deflect2"
+    ]
+  },
+  "swing": {
+    "subtitle": "subtitles.sekiromc.swing",
+    "sounds": [
+      "sekiromc:swing1",
+      "sekiromc:swing2"
+    ]
+  }
+}

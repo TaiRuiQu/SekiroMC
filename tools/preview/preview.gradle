@@ -1,0 +1,20 @@
+// Run from the project root with gradlew -I tools/preview/preview.gradle previewDuel
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    def output = project.layout.buildDirectory.dir('preview-classes')
+    def cp = project.sourceSets.main.output + project.sourceSets.client.output + project.sourceSets.client.compileClasspath
+    def compilePlate = project.tasks.register('compileDuelPlate', JavaCompile) {
+        dependsOn project.tasks.clientClasses
+        source = project.fileTree('tools/preview') { include '*.java' }
+        classpath = cp
+        destinationDirectory = output
+        options.encoding = 'UTF-8'
+        options.release = 25
+    }
+    project.tasks.register('previewDuel', JavaExec) {
+        dependsOn compilePlate
+        classpath = project.files(output) + cp
+        mainClass = 'dev.sekiromc.client.rig.DuelPlate'
+        systemProperty 'java.awt.headless', 'true'
+    }
+}

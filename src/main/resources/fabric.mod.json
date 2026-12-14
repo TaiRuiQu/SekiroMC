@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "sekiromc",
+  "version": "${version}",
+  "name": "折锋 · SekiroMC",
+  "description": "Timed sword deflections, chained strikes and posture breaks for Minecraft.",
+  "license": "MIT",
+  "authors": ["TaiRuiQu"],
+  "contact": {
+    "sources": "https://github.com/TaiRuiQu/SekiroMC",
+    "issues": "https://github.com/TaiRuiQu/SekiroMC/issues"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.sekiromc.SekiroMC"],
+    "client": ["dev.sekiromc.client.SekiroClient"]
+  },
+  "mixins": [
+    { "config": "sekiromc.rig.mixins.json", "environment": "client" },
+    { "config": "sekiromc.control.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.169.0"
+  }
+}

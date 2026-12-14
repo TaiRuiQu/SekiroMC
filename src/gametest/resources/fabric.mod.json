@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "sekiromc-test",
+  "version": "1.0.0",
+  "name": "SekiroMC game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["dev.sekiromc.combat.ArcherGameTest"],
+    "fabric-client-gametest": ["dev.sekiromc.test.CombatClientTest"]
+  },
+  "depends": {
+    "sekiromc": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

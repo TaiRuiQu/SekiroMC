@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.sekiromc.client.control.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "DuelKeyMixin",
+    "DuelMouseMixin",
+    "DuelCameraMixin",
+    "OrbitMovementMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

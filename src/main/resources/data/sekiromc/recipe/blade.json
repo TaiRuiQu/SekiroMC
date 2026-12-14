@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": ["minecraft:iron_sword", "minecraft:red_dye"],
+  "result": { "id": "sekiromc:blade" }
+}
