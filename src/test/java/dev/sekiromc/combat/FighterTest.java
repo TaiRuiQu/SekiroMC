@@ -98,12 +98,76 @@ final class FighterTest {
     @Test void heldAttackAndGuardBranches() {
         key(Input.GUARD);
         key(Input.ATTACK);
-        assertEquals(GUARD_CUT, f.action);
-        waitTicks(3);
         assertEquals(CHARGE, f.action);
-        waitTicks(4);
+        waitTicks(9);
+        assertEquals(CHARGE, f.action);
+        waitTicks(1);
         assertEquals(THRUST, f.action);
         waitTicks(18);
+        assertEquals(GUARD, f.action);
+    }
+
+    @Test void releaseBeforeTenCutsOnceAndTenCommitsToOneThrust() {
+        for (boolean guarding : new boolean[]{false, true}) {
+            for (int held = 0; held <= 14; held++) {
+                Fighter actor = new Fighter();
+                if (guarding) actor.key(Input.GUARD, 0, 0, false);
+                actor.key(Input.ATTACK, 0, 0, false);
+                assertEquals(CHARGE, actor.action);
+                Action expected = held >= 10 ? THRUST : guarding ? GUARD_CUT : SLASH_1;
+                int contacts = 0;
+                for (int t = 0; t <= 26; t++) {
+                    if (t == held) actor.key(Input.RELEASE_ATTACK, 0, 0, false);
+                    if (t < Math.min(10, held)) assertEquals(CHARGE, actor.action);
+                    if (t == Math.min(10, held)) assertEquals(expected, actor.action);
+                    if (actor.action.strikes() && actor.age() == actor.action.impact()) {
+                        assertEquals(expected, actor.action);
+                        assertEquals(held >= 10 ? 13 : Math.max(expected.impact(), held + 3), t);
+                        contacts++;
+                    }
+                    actor.tick(1);
+                }
+                assertEquals(1, contacts, "Held for " + held);
+            }
+        }
+    }
+
+    @Test void holdingAnyFollowUpIncludingWrapAroundCannotConvertTheCombo() {
+        tap();
+        waitTicks(10);
+        for (Action next : new Action[]{SLASH_2, SLASH_3, SLASH_1, SLASH_2}) {
+            key(Input.ATTACK);
+            assertEquals(next, f.action);
+            waitTicks(next.impact());
+            assertEquals(next, f.action);
+            waitTicks(12 - next.impact());
+            assertEquals(IDLE, f.action);
+            key(Input.RELEASE_ATTACK);
+        }
+        waitTicks(19);
+        key(Input.ATTACK);
+        waitTicks(10);
+        assertEquals(THRUST, f.action);
+    }
+
+    @Test void heldBufferedSecondCutStartsAtRecoveryAndIgnoresChargeTimer() {
+        tap();
+        waitTicks(5);
+        key(Input.ATTACK);
+        waitTicks(3);
+        assertEquals(SLASH_2, f.action);
+        waitTicks(5);
+        assertEquals(SLASH_2.impact(), f.age());
+        waitTicks(9);
+        assertEquals(IDLE, f.action);
+    }
+
+    @Test void cancelingWindupNeverLeaksAnAttackOnRelease() {
+        key(Input.ATTACK);
+        waitTicks(8);
+        key(Input.GUARD);
+        key(Input.RELEASE_ATTACK);
+        waitTicks(12);
         assertEquals(GUARD, f.action);
     }
 

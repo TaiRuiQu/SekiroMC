@@ -18,9 +18,9 @@ BLADE = 24  # Model pixels from the guard. Keep in sync with DuelGeometry.BLADE.
 TICKS = dict(IDLE=44, SLASH_1=10, SLASH_2=10, SLASH_3=12, GUARD=4,
              DEFLECT=7, DEFLECT_LEFT=7, STAGGER=32, FINISHER=32, BLOCK=6,
              DIAGONAL=22, SWEEP=18, DODGE=8, COUNTER=9, GUARD_CUT=9,
-             THRUST=14, CHARGE=4, DASH_CUT=11, HIT=6)
+             THRUST=9, CHARGE=10, DASH_CUT=11, HIT=6)
 IMPACT = dict(SLASH_1=5, SLASH_2=5, SLASH_3=6, FINISHER=8, DIAGONAL=14,
-              SWEEP=10, COUNTER=4, GUARD_CUT=4, THRUST=8, DASH_CUT=5)
+              SWEEP=10, COUNTER=4, GUARD_CUT=4, THRUST=3, DASH_CUT=5)
 
 
 def vec(v):
@@ -132,6 +132,8 @@ high = pose((-5, 15, 1), (-.6, -2.3, -6.4), (-89, 0), (0, 1.25, .55), tilt=4)
 fall = pose((7, 2, 2), (-.4, -1.9, -6.5), (-55, 0), (.3, 1.51, -.38))
 cleave = pose((33, -4, 1), (.35, 4, -5.95), (36, -5), (.4, 3.1, -1.9), 1.23, 12)
 low = pose((28, -6, 3), (.25, 4.5, -5.6), (27, -9), (.4, 2.7, -1.16), tilt=8)
+prepare = pose((10, 16, -2), (-1.4, 4.4, -5.24), (-29, -20), (.04, 1.55, .12))
+draw = pose((12, 25, -2), (-1.85, 3.35, -4.51), (-14, -15), (-.55, 2.03, .62))
 charge = pose((16, 37, -3), (-2.4, 3, -3.55), (1, -12), (-.93, 2.7, 1.2), tilt=-2)
 aim = pose((12, 28, -3), (-1.95, 2.5, -4.4), (-2, -8), (-.75, 2.06, .7))
 thrust = pose((22, -6, 2), (.25, 2.6, -8.1), (-4, -3), (.41, 2.36, -2), 1.25)
@@ -181,7 +183,7 @@ land = pose((15, 30, -6), (-1.5, 4.9, -5.3), (7, 54), (-.67, 2.72, .6))
 
 CLIPS = {
     'IDLE': [(0, ready), (14, breath), (24, ready), (34, settle), (44, ready)],
-    'SLASH_1': [(0, ready), (2, lift), (3, raised), (4, release), (5, cut), (6.3, carry), (8, recover), (10, ready)],
+    'SLASH_1': [(0, ready), (1, prepare), (2, lift), (3, raised), (4, release), (5, cut), (6.3, carry), (8, recover), (10, ready)],
     'SLASH_2': [(0, recover), (2, left), (3.4, coil), (4.15, sweep_in), (5, sweep), (6, sweep_out), (7.5, right), (10, ready)],
     'SLASH_3': [(0, gather), (2, lift), (4, high), (5, fall), (6, cut), (7.5, cleave), (9, low), (12, ready)],
     'GUARD': [(0, ready), (1.65, held_guard), (4, held_guard)],
@@ -199,9 +201,9 @@ CLIPS = {
                  (24.5, land), (28.5, gather), (32, ready)],
     'DODGE': [(0, ready), (1, dash), (3, skid), (5.1, dash), (8, ready)],
     'COUNTER': [(0, guard), (1, lift), (2, raised), (3, release), (4, cut), (5.1, carry), (6.5, left_low), (9, ready)],
-    'GUARD_CUT': [(0, guard), (1.4, recover), (2.6, left_low), (4, sweep), (5.7, rise), (7, lift), (9, ready)],
-    'CHARGE': [(0, ready), (2, aim), (4, charge)],
-    'THRUST': [(0, charge), (4.7, charge), (6, aim), (8, thrust), (9, thrust), (11, aim), (14, ready)],
+    'GUARD_CUT': [(0, ready), (1, prepare), (2.6, left_low), (4, sweep), (5.7, rise), (7, lift), (9, ready)],
+    'CHARGE': [(0, ready), (1, prepare), (5.5, draw), (10, charge)],
+    'THRUST': [(0, charge), (1, aim), (3, thrust), (4, thrust), (6, aim), (9, ready)],
     'DASH_CUT': [(0, dash), (2, right), (3.8, sweep_out), (5, sweep), (6.4, sweep_in), (7.7, left), (9.6, recover), (11, ready)],
 }
 

@@ -226,7 +226,7 @@ final class MotionClips {
             seen = age;
             float duration = switch (next) {
                 case IDLE -> 2.4f;
-                case BLOCK, DEFLECT, DEFLECT_LEFT, HIT, REEL -> .75f;
+                case BLOCK, DEFLECT, DEFLECT_LEFT, HIT, REEL, THRUST -> .75f;
                 default -> 1.35f;
             };
             float t = (age - switched) / duration;

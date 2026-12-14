@@ -57,6 +57,53 @@ public final class ArcherGameTest {
         return new Match(player, archer);
     }
 
+    @GameTest(maxTicks = 50)
+    public void releaseOnNineThenHoldTheCombo(GameTestHelper h) {
+        Match match = arena(h);
+        match.archer.setNoAi(true);
+        Fighter player = Duels.state(match.player);
+        match.press(Input.ATTACK);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(player.age() == 9, "Shared wind-up did not last nine ticks"))
+                .thenExecute(() -> {
+                    h.assertTrue(player.action == CHARGE && match.archer.getHealth() == 80, "Premature contact");
+                    match.press(Input.RELEASE_ATTACK);
+                    h.assertTrue(player.action == SLASH_1, "Ninth-tick release should slash");
+                })
+                .thenWaitUntil(() -> h.assertTrue(match.archer.getHealth() < 80, "First cut missed"))
+                .thenExecute(() -> match.press(Input.ATTACK))
+                .thenWaitUntil(() -> h.assertTrue(player.action == SLASH_2, "Buffered hold failed to chain"))
+                .thenIdle(14)
+                .thenExecute(() -> {
+                    match.press(Input.RELEASE_ATTACK);
+                    h.assertTrue(Math.abs(match.archer.getHealth() - 75.2f) < .01 && player.action == IDLE,
+                            "Holding cut two should cause exactly two normal hits");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(maxTicks = 36)
+    public void holdTenThrustsOnce(GameTestHelper h) {
+        Match match = arena(h);
+        match.archer.setNoAi(true);
+        Fighter player = Duels.state(match.player);
+        int start = player.time;
+        match.press(Input.ATTACK);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(player.action == THRUST, "Thrust never committed"))
+                .thenExecute(() -> {
+                    h.assertTrue(player.time - start == 10 && match.archer.getHealth() == 80,
+                            "Hold must commit on tick ten without an extra slash");
+                    match.press(Input.RELEASE_ATTACK);
+                })
+                .thenWaitUntil(() -> h.assertTrue(match.archer.getHealth() < 80, "Thrust missed"))
+                .thenExecute(() -> h.assertTrue(player.time - start == 13, "Extra thrust delay"))
+                .thenIdle(9)
+                .thenExecute(() -> h.assertTrue(Math.abs(match.archer.getHealth() - 76.4f) < .01,
+                        "Thrust damage was not delivered exactly once"))
+                .thenSucceed();
+    }
+
     @GameTest(maxTicks = 36)
     public void crowdedArcherFindsRoomWithoutMovingPlayer(GameTestHelper h) {
         Match match = arena(h);

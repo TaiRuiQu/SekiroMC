@@ -37,7 +37,9 @@ public final class Fighter {
     double speedFactor;
     int lastSerial = -1, lastPosture, lastOpponent, lastBuffer, lastSync;
     boolean lastGuard, lastCombo;
-    private boolean holdingGuard, holdingAttack, chargeEligible;
+    private boolean holdingGuard, holdingAttack;
+    private int attackPressed;
+    private Action releaseCut;
     private boolean comboEnd, waitingForImpact;
     private int counterUntil, vulnerableUntil;
     private int parryUntil, raiseUntil, fatigue, lastRaise = -100, recoverAt;
@@ -122,7 +124,7 @@ public final class Fighter {
         action = next;
         started = time;
         serial++;
-        chargeEligible = holdingAttack && (next == SLASH_1 || next == SLASH_2 || next == GUARD_CUT);
+        releaseCut = null;
         if (next == FINISHER) {
             finisherTarget = lock >= 0 ? lock : opponent;
             pending = null;
@@ -167,7 +169,17 @@ public final class Fighter {
             case LOCK, AIR_STEP -> { return; }
             case RUN -> { run = true; return; }
             case STOP_RUN -> { run = false; return; }
-            case RELEASE_ATTACK -> { holdingAttack = chargeEligible = false; return; }
+            case RELEASE_ATTACK -> {
+                holdingAttack = false;
+                if (action == CHARGE && releaseCut != null) {
+                    // Credit the shared preparation without skipping the sound or contact.
+                    int credit = Math.min(age(), releaseCut.impact() - 3);
+                    play(releaseCut);
+                    started -= credit;
+                    if (chain > 0) chainUntil = started + 18;
+                }
+                return;
+            }
             case RELEASE_GUARD -> {
                 holdingGuard = false;
                 if (action == GUARD && time >= raiseUntil) play(IDLE);
@@ -183,6 +195,7 @@ public final class Fighter {
                 // during recoil must survive an extra click and may answer the reply.
                 if (holdingAttack || repelled()) return;
                 holdingAttack = true;
+                attackPressed = time;
                 // Only a fresh press on an existing opening can trigger the paired move.
                 if (opening && action.allowsFinisher(age())) {
                     play(FINISHER);
@@ -223,16 +236,31 @@ public final class Fighter {
             chain = 0;
         } else {
             if (counterTicks() > 0) play(COUNTER);
-            else if (guarding()) play(GUARD_CUT);
+            else if (guarding()) prepareCut(GUARD_CUT);
             else if (sprinting()) play(DASH_CUT);
             else {
-                chain = time <= chainUntil ? chain % 3 + 1 : 1;
+                boolean continuing = chain != 0 && time <= chainUntil;
+                chain = continuing ? chain % 3 + 1 : 1;
                 chainUntil = time + 18;
-                play(switch (chain) { case 2 -> SLASH_2; case 3 -> SLASH_3; default -> SLASH_1; });
+                Action cut = switch (chain) { case 2 -> SLASH_2; case 3 -> SLASH_3; default -> SLASH_1; };
+                // Even the 3 -> 1 wrap is a normal follow-up until the chain expires.
+                if (continuing) play(cut);
+                else prepareCut(cut);
                 return;
             }
             chain = 0;
         }
+    }
+
+    private void prepareCut(Action cut) {
+        // A complete press/release can arrive while the previous move is recovering.
+        if (!holdingAttack) {
+            play(cut);
+            return;
+        }
+        play(CHARGE);
+        releaseCut = cut;
+        started = attackPressed;
     }
 
     boolean canCounterPeril() {
@@ -269,9 +297,10 @@ public final class Fighter {
             }
         }
         if (action == CHARGE) {
-            if (!holdingAttack || age() >= CHARGE.duration()) play(THRUST);
-        } else if (holdingAttack && chargeEligible && age() == 3) {
-            play(CHARGE);
+            if (age() >= CHARGE.duration()) {
+                chain = 0;
+                play(THRUST);
+            }
         } else if (action == GUARD) {
             if (!ai && !holdingGuard && time >= raiseUntil && !waitingForImpact) play(IDLE);
         } else if (action != IDLE && age() >= action.duration()) {
